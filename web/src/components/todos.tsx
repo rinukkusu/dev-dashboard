@@ -1,6 +1,6 @@
 // My own to-dos (or notes) at the top of the inbox: not tied to a PR or ticket, kept in prefs.json.
 import type { Todo } from "@shared/model.ts";
-import { ChevronRightIcon, XIcon } from "lucide-react";
+import { BotIcon, ChevronRightIcon, XIcon } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { Section } from "@/components/section";
 import { Ago } from "@/components/time";
@@ -134,6 +134,13 @@ function TodoRow({ todo }: { todo: Todo }) {
         >
           <Linked text={todo.text} />
         </button>
+      )}
+      {/* written by Claude (or another tool) via the API */}
+      {todo.by && (
+        <span title={todo.by} className="inline-flex max-w-[12rem] shrink-0 items-center gap-1 rounded bg-muted px-1.5 py-0.5 text-xs text-muted-foreground">
+          <BotIcon className="size-3 shrink-0" />
+          <span className="truncate">{todo.by}</span>
+        </span>
       )}
       <Ago iso={todo.doneAt ?? todo.createdAt} className="shrink-0 text-xs text-muted-foreground" />
       <button

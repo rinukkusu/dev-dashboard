@@ -106,6 +106,19 @@ changes don't ring or count as new, and its hints disappear. Muted things are li
 to unmute them. Watches and mutes are stored on the server (`prefs.json` next to the state), so
 they apply to every browser.
 
+**To-dos from Claude.** Your to-dos at the top of the inbox can also be written by Claude Code: the
+skill in [skills/dashboard-todo](skills/dashboard-todo/SKILL.md) tells it how ("erinner mich …", "notier
+dir …", or a follow-up only you can do at the end of a task). Copy the folder into `~/.claude/skills/` to
+have it in every session. It uses the API on the dashboard's port, which any program on this machine
+can use too:
+
+- `GET /api/todos` – all of them, `?open` only those not checked off;
+- `POST /api/todos` `{"text": "…", "by": "Claude · repo"}` – a new one; `by` shows as a 🤖 tag on it;
+- `PATCH /api/todos` `{"id", "text"?, "done"?}` and `DELETE /api/todos?id=…`.
+
+Changes need `Content-Type: application/json` (a web page elsewhere can't send that without asking).
+`DEV_DASHBOARD_URL` tells the skill where the dashboard is if not on `http://localhost:3000`.
+
 ## herdr (coding agents)
 
 If you run your agents (Claude Code, Codex, …) in [herdr](https://herdr.dev), the live server can

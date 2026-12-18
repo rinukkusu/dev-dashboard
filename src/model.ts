@@ -290,6 +290,8 @@ export type Todo = {
   createdAt: string; // ISO
   /** checked off */
   doneAt?: string;
+  /** who wrote it, if not me in the dashboard – e.g. "Claude · dev-dashboard" (via the API) */
+  by?: string;
 };
 
 /** A note I wrote on something, e.g. "waiting for Pat's answer about rounding". */
