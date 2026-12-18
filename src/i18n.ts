@@ -56,7 +56,7 @@ export type Dict = {
   /** my own notes on a PR/ticket/run */
   note: { add: string; edit: string; placeholder: string; hint: string; save: string; remove: string };
   /** my own to-dos at the top of the inbox */
-  todos: { title: string; placeholder: string; done: (n: number) => string; check: string; reopen: string; edit: string; remove: string };
+  todos: { title: string; placeholder: string; done: (n: number) => string; check: string; reopen: string; edit: string; remove: string; openChat: string; gone: string };
   /** the recap page: the last working days, with what's booked in time cockpit and what happened here */
   recap: {
     title: string;
@@ -391,7 +391,7 @@ const en: Dict = {
   mute: "Mute – no sound, not counted as new",
   unmute: "Unmute",
   resolve: "Done for now – comes back when something new happens about it",
-  todos: { title: "My to-dos", placeholder: "New to-do or note … (Enter)", done: (n) => `Done (${n})`, check: "Done", reopen: "Not done yet", edit: "Click to edit", remove: "Delete" },
+  todos: { title: "My to-dos", placeholder: "New to-do or note … (Enter)", done: (n) => `Done (${n})`, check: "Done", reopen: "Not done yet", edit: "Click to edit", remove: "Delete", openChat: "Open the chat it came from", gone: "Its session isn't open in herdr anymore" },
   recap: {
     title: "Recap",
     intro: "The last working days: what's booked in time cockpit, when you worked with Claude Code and what you did here.",
@@ -726,7 +726,7 @@ const de: Dict = {
   mute: "Stummschalten – kein Ton, zählt nicht als neu",
   unmute: "Wieder laut",
   resolve: "Erledigt – kommt wieder, sobald sich daran etwas tut",
-  todos: { title: "Meine Todos", placeholder: "Neues Todo oder Notiz … (Enter)", done: (n) => `Erledigt (${n})`, check: "Erledigt", reopen: "Doch nicht erledigt", edit: "Klicken zum Bearbeiten", remove: "Löschen" },
+  todos: { title: "Meine Todos", placeholder: "Neues Todo oder Notiz … (Enter)", done: (n) => `Erledigt (${n})`, check: "Erledigt", reopen: "Doch nicht erledigt", edit: "Klicken zum Bearbeiten", remove: "Löschen", openChat: "Chat öffnen, aus dem es kommt", gone: "Die Session ist in herdr nicht mehr offen" },
   recap: {
     title: "Rückblick",
     intro: "Die letzten Arbeitstage: was in time cockpit gebucht ist, wann du mit Claude Code gearbeitet hast und was du hier gemacht hast.",

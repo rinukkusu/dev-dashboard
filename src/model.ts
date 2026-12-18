@@ -292,6 +292,9 @@ export type Todo = {
   doneAt?: string;
   /** who wrote it, if not me in the dashboard – e.g. "Claude · dev-dashboard" (via the API) */
   by?: string;
+  /** the Claude Code session and herdr pane it was written from – its 🤖 opens that agent's chat */
+  session?: string;
+  pane?: string;
 };
 
 /** A note I wrote on something, e.g. "waiting for Pat's answer about rounding". */

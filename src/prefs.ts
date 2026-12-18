@@ -64,12 +64,27 @@ export function setNote(prefs: Prefs, id: string, text: string, now = Date.now()
 
 export const BY_MAX = 60;
 
-/** A new to-do at the end of the list; undefined when the text is empty. `by`: who wrote it, if not me. */
-export function addTodo(prefs: Prefs, text: string, now = Date.now(), by?: string): Todo | undefined {
+/** Who wrote a to-do, if not me: a name, and the Claude session / herdr pane it came from (to open its chat). */
+export type TodoFrom = { by?: string; session?: string; pane?: string };
+
+/** an id as Claude Code (a UUID) or herdr ("w13:p4") gives it – anything else is dropped */
+const ID = /^[\w:.-]{1,80}$/;
+
+/** A new to-do at the end of the list; undefined when the text is empty. */
+export function addTodo(prefs: Prefs, text: string, now = Date.now(), from: TodoFrom = {}): Todo | undefined {
   const clean = text.trim().slice(0, NOTE_MAX);
   if (!clean) return undefined;
-  const who = by?.replace(/\s+/g, " ").trim().slice(0, BY_MAX);
-  const todo: Todo = { id: crypto.randomUUID(), text: clean, createdAt: new Date(now).toISOString(), ...(who ? { by: who } : {}) };
+  const by = from.by?.replace(/\s+/g, " ").trim().slice(0, BY_MAX);
+  const session = from.session?.trim();
+  const pane = from.pane?.trim();
+  const todo: Todo = {
+    id: crypto.randomUUID(),
+    text: clean,
+    createdAt: new Date(now).toISOString(),
+    ...(by ? { by } : {}),
+    ...(session && ID.test(session) ? { session } : {}),
+    ...(pane && ID.test(pane) ? { pane } : {}),
+  };
   prefs.todos.push(todo);
   return todo;
 }

@@ -113,7 +113,9 @@ have it in every session. It uses the API on the dashboard's port, which any pro
 can use too:
 
 - `GET /api/todos` – all of them, `?open` only those not checked off;
-- `POST /api/todos` `{"text": "…", "by": "Claude · repo"}` – a new one; `by` shows as a 🤖 tag on it;
+- `POST /api/todos` `{"text": "…", "by": "Claude · repo", "session"?, "pane"?}` – a new one; `by` shows as a 🤖 tag
+  on it. `session` (Claude Code's `CLAUDE_CODE_SESSION_ID`) and `pane` (herdr's `HERDR_PANE_ID`), in the body or
+  the query: while that agent is open in herdr, the tag opens its chat (found by session, else by pane);
 - `PATCH /api/todos` `{"id", "text"?, "done"?}` and `DELETE /api/todos?id=…`.
 
 Changes need `Content-Type: application/json` (a web page elsewhere can't send that without asking).

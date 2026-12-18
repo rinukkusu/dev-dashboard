@@ -1,5 +1,5 @@
 // My own to-dos (or notes) at the top of the inbox: not tied to a PR or ticket, kept in prefs.json.
-import type { Todo } from "@shared/model.ts";
+import type { Space, Todo } from "@shared/model.ts";
 import { BotIcon, ChevronRightIcon, XIcon } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { Section } from "@/components/section";
@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { useData } from "@/lib/data";
 import { useT } from "@/lib/i18n";
 import { api } from "@/lib/store";
+import { useUi } from "@/lib/ui";
 import { cn } from "@/lib/utils";
 
 /** Something that looks like a Jira key or a PR ref (!44, app#12) – linked when the dashboard knows it. */
@@ -93,6 +94,46 @@ export function Todos() {
   );
 }
 
+/**
+ * Written by Claude (or another tool) via the API: who – and if the herdr agent it came from is still open
+ * (the same Claude session, else the same pane), a click opens its chat.
+ */
+function From({ todo }: { todo: Todo }) {
+  const t = useT();
+  const { view } = useData();
+  const openAgent = useUi((s) => s.openAgent);
+  const spaces = view.herdr?.spaces ?? [];
+  const find = (match: (a: Space["agents"][number]) => boolean) => {
+    for (const space of spaces) for (const a of space.agents) if (match(a)) return { space, agent: a };
+  };
+  const hit = (todo.session ? find((a) => !!a.session?.value.includes(todo.session!)) /* an id, or a transcript path with it */ : undefined) ?? (todo.pane ? find((a) => a.paneId === todo.pane) : undefined);
+  const label = todo.by || hit?.space.label || "Claude";
+  const tag = "inline-flex max-w-[12rem] shrink-0 items-center gap-1 rounded bg-muted px-1.5 py-0.5 text-xs text-muted-foreground";
+  const inner = (
+    <>
+      <BotIcon className="size-3 shrink-0" />
+      <span className="truncate">{label}</span>
+    </>
+  );
+  if (!hit) {
+    return (
+      <span title={todo.session || todo.pane ? `${label} – ${t.todos.gone}` : label} className={tag}>
+        {inner}
+      </span>
+    );
+  }
+  return (
+    <button
+      type="button"
+      title={`${t.todos.openChat}: ${hit.space.label}`}
+      onClick={() => openAgent({ pane: hit.agent.paneId, label: hit.space.label })}
+      className={cn(tag, "cursor-pointer hover:bg-accent hover:text-foreground")}
+    >
+      {inner}
+    </button>
+  );
+}
+
 function TodoRow({ todo }: { todo: Todo }) {
   const t = useT();
   const [editing, setEditing] = useState<string>();
@@ -135,13 +176,7 @@ function TodoRow({ todo }: { todo: Todo }) {
           <Linked text={todo.text} />
         </button>
       )}
-      {/* written by Claude (or another tool) via the API */}
-      {todo.by && (
-        <span title={todo.by} className="inline-flex max-w-[12rem] shrink-0 items-center gap-1 rounded bg-muted px-1.5 py-0.5 text-xs text-muted-foreground">
-          <BotIcon className="size-3 shrink-0" />
-          <span className="truncate">{todo.by}</span>
-        </span>
-      )}
+      {(todo.by || todo.session || todo.pane) && <From todo={todo} />}
       <Ago iso={todo.doneAt ?? todo.createdAt} className="shrink-0 text-xs text-muted-foreground" />
       <button
         type="button"

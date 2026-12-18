@@ -61,9 +61,9 @@ test("todos: added at the end, edited, checked off and opened again; an empty te
   expect(p.todos.map((t) => t.id)).toEqual([a.id]);
   expect(removeTodo(p, a.id)).toBe(true);
   // written by someone else (Claude via the API): who, on one short line
-  const c = addTodo(p, "Cert erneuern", NOW, "  Claude ·\n dev-dashboard ")!;
-  expect(c.by).toBe("Claude · dev-dashboard");
-  expect(addTodo(p, "x", NOW, "   ")!.by).toBeUndefined();
-  expect(addTodo(p, "y", NOW, "a".repeat(100))!.by).toHaveLength(60);
+  const c = addTodo(p, "Cert erneuern", NOW, { by: "  Claude ·\n dev-dashboard ", session: "194fe708-b617-44a9-98bf-980d9d32b2c2", pane: "w13:p4" })!;
+  expect(c).toMatchObject({ by: "Claude · dev-dashboard", session: "194fe708-b617-44a9-98bf-980d9d32b2c2", pane: "w13:p4" });
+  expect(addTodo(p, "x", NOW, { by: "   ", session: "", pane: "a b<script>" })).not.toContainAnyKeys(["by", "session", "pane"]);
+  expect(addTodo(p, "y", NOW, { by: "a".repeat(100) })!.by).toHaveLength(60);
   expect(updateTodo(p, a.id, { done: true })).toBe(false);
 });
