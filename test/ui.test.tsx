@@ -277,6 +277,22 @@ test("my to-dos: Enter adds one, known tickets in the text are links, the box ch
     expect(posted).toEqual([{ text: "Release-Notes schreiben" }, { id: "t1", done: true }]);
   }));
 
+test("a to-do Claude wrote carries who wrote it; mine don't", async () => {
+  const { Todos } = await import("@/components/todos");
+  show(
+    view({
+      todos: [
+        { id: "t1", text: "Router: feste IP reservieren", createdAt: "2026-11-04T09:00:00Z", by: "Claude · dev-dashboard" },
+        { id: "t2", text: "Pat fragen", createdAt: "2026-11-04T09:00:00Z" },
+      ],
+    }),
+    <Todos />,
+  );
+  const [claude, mine] = screen().getAllByRole("listitem");
+  expect(within(claude!).getByTitle("Claude · dev-dashboard").textContent).toBe("Claude · dev-dashboard");
+  expect(within(mine!).queryByTitle(/Claude/)).toBeNull();
+});
+
 test("recap: bookings with their gaps, Claude work no booking covers, activity per ticket, a past day without bookings flagged", async () => {
   const { RecapPage } = await import("@/pages/recap");
   const { localDay } = await import("@/lib/recap");

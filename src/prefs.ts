@@ -62,11 +62,14 @@ export function setNote(prefs: Prefs, id: string, text: string, now = Date.now()
   else delete prefs.notes[id];
 }
 
-/** A new to-do at the end of the list; undefined when the text is empty. */
-export function addTodo(prefs: Prefs, text: string, now = Date.now()): Todo | undefined {
+export const BY_MAX = 60;
+
+/** A new to-do at the end of the list; undefined when the text is empty. `by`: who wrote it, if not me. */
+export function addTodo(prefs: Prefs, text: string, now = Date.now(), by?: string): Todo | undefined {
   const clean = text.trim().slice(0, NOTE_MAX);
   if (!clean) return undefined;
-  const todo: Todo = { id: crypto.randomUUID(), text: clean, createdAt: new Date(now).toISOString() };
+  const who = by?.replace(/\s+/g, " ").trim().slice(0, BY_MAX);
+  const todo: Todo = { id: crypto.randomUUID(), text: clean, createdAt: new Date(now).toISOString(), ...(who ? { by: who } : {}) };
   prefs.todos.push(todo);
   return todo;
 }

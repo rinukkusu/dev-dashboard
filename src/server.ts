@@ -225,12 +225,17 @@ export async function startServer(cfg: Config) {
           return Response.json({ ok: true });
         },
       },
-      // my own to-dos at the top of the inbox
+      // my own to-dos at the top of the inbox – also from Claude, see skills/dashboard-todo
       "/api/todos": {
+        // ?open: only those not checked off
+        GET: (req) => {
+          const open = new URL(req.url).searchParams.has("open");
+          return Response.json(open ? prefs.todos.filter((x) => !x.doneAt) : prefs.todos);
+        },
         POST: async (req) => {
           if (!isJson(req)) return badRequest("json-required", 415);
-          const body = (await req.json().catch(() => ({}))) as { text?: unknown };
-          const todo = typeof body.text === "string" ? addTodo(prefs, body.text) : undefined;
+          const body = (await req.json().catch(() => ({}))) as { text?: unknown; by?: unknown };
+          const todo = typeof body.text === "string" ? addTodo(prefs, body.text, Date.now(), typeof body.by === "string" ? body.by : undefined) : undefined;
           if (!todo) return badRequest("text-required");
           await savePrefs(cfg, prefs);
           publishViews();

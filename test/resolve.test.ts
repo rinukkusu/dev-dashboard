@@ -60,5 +60,10 @@ test("todos: added at the end, edited, checked off and opened again; an empty te
   updateTodo(p, b.id, { text: "" });
   expect(p.todos.map((t) => t.id)).toEqual([a.id]);
   expect(removeTodo(p, a.id)).toBe(true);
+  // written by someone else (Claude via the API): who, on one short line
+  const c = addTodo(p, "Cert erneuern", NOW, "  Claude ·\n dev-dashboard ")!;
+  expect(c.by).toBe("Claude · dev-dashboard");
+  expect(addTodo(p, "x", NOW, "   ")!.by).toBeUndefined();
+  expect(addTodo(p, "y", NOW, "a".repeat(100))!.by).toHaveLength(60);
   expect(updateTodo(p, a.id, { done: true })).toBe(false);
 });
