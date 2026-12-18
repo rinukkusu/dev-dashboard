@@ -234,8 +234,11 @@ export async function startServer(cfg: Config) {
         },
         POST: async (req) => {
           if (!isJson(req)) return badRequest("json-required", 415);
-          const body = (await req.json().catch(() => ({}))) as { text?: unknown; by?: unknown };
-          const todo = typeof body.text === "string" ? addTodo(prefs, body.text, Date.now(), typeof body.by === "string" ? body.by : undefined) : undefined;
+          const body = (await req.json().catch(() => ({}))) as Record<string, unknown>;
+          // session and pane also from the query: the skill puts its env vars there and keeps the text in a quoted heredoc
+          const params = new URL(req.url).searchParams;
+          const field = (k: string) => (typeof body[k] === "string" ? (body[k] as string) : params.get(k) || undefined);
+          const todo = typeof body.text === "string" ? addTodo(prefs, body.text, Date.now(), { by: field("by"), session: field("session"), pane: field("pane") }) : undefined;
           if (!todo) return badRequest("text-required");
           await savePrefs(cfg, prefs);
           publishViews();

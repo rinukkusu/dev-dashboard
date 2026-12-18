@@ -277,20 +277,29 @@ test("my to-dos: Enter adds one, known tickets in the text are links, the box ch
     expect(posted).toEqual([{ text: "Release-Notes schreiben" }, { id: "t1", done: true }]);
   }));
 
-test("a to-do Claude wrote carries who wrote it; mine don't", async () => {
+test("a to-do Claude wrote carries who wrote it and opens the chat it came from while that's open; mine don't", async () => {
   const { Todos } = await import("@/components/todos");
+  const space: Space = {
+    id: "w13", number: 4, label: "Misc", status: "idle", ticketKeys: [], focused: false, tabs: [],
+    agents: [{ paneId: "w13:p9", kind: "claude", status: "idle", session: { kind: "id", value: "s-1" } }],
+  } as unknown as Space;
   show(
     view({
+      herdr: { spaces: [space], canStart: false },
       todos: [
-        { id: "t1", text: "Router: feste IP reservieren", createdAt: "2026-11-04T09:00:00Z", by: "Claude · dev-dashboard" },
-        { id: "t2", text: "Pat fragen", createdAt: "2026-11-04T09:00:00Z" },
+        // the pane changed since (herdr restarted) – the session still finds it
+        { id: "t1", text: "Router: feste IP reservieren", createdAt: "2026-11-04T09:00:00Z", by: "Claude · dev-dashboard", session: "s-1", pane: "w13:p4" },
+        { id: "t2", text: "Cert erneuern", createdAt: "2026-11-04T09:00:00Z", by: "Claude · infra", session: "s-gone" },
+        { id: "t3", text: "Pat fragen", createdAt: "2026-11-04T09:00:00Z" },
       ],
     }),
     <Todos />,
   );
-  const [claude, mine] = screen().getAllByRole("listitem");
-  expect(within(claude!).getByTitle("Claude · dev-dashboard").textContent).toBe("Claude · dev-dashboard");
-  expect(within(mine!).queryByTitle(/Claude/)).toBeNull();
+  const [open, gone, mine] = screen().getAllByRole("listitem");
+  fireEvent.click(within(open!).getByRole("button", { name: "Claude · dev-dashboard" }));
+  expect(useUi.getState().agent).toMatchObject({ pane: "w13:p9", label: "Misc" });
+  expect(within(gone!).getByTitle(`Claude · infra – ${de.todos.gone}`).tagName).toBe("SPAN");
+  expect(within(mine!).queryByText(/Claude/)).toBeNull();
 });
 
 test("recap: bookings with their gaps, Claude work no booking covers, activity per ticket, a past day without bookings flagged", async () => {
